@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Academic portfolio of TWAHIRWA Jean De Dieu.">
+  <meta name="theme-color" content="#0b1220">
+  <title>Academic Portfolio | TWAHIRWA Jean De Dieu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body{background:radial-gradient(ellipse at 12% 0%,#14253a 0%,#0b1220 48%,#080d17 100%)}
+    .panel{background:rgba(15,23,42,.82);border:1px solid rgba(148,163,184,.16);backdrop-filter:blur(14px)}
+    .accent{color:#5eead4}.btn{border-radius:.75rem;padding:.65rem 1rem;font-weight:650;transition:.18s}
+    .primary{background:#0d9488;color:white}.primary:hover{background:#0f766e}.muted{background:#1e293b;color:#e2e8f0;border:1px solid #334155}
+    input,textarea{width:100%;background:#0f172a;border:1px solid #334155;border-radius:.65rem;color:#f8fafc;padding:.65rem .75rem}
+    label{display:block;color:#cbd5e1;font-size:.82rem;font-weight:600;margin-bottom:.35rem}
+  </style>
+</head>
+<body class="min-h-screen text-slate-100 font-sans">
+  <header class="sticky top-0 z-10 border-b border-slate-800 bg-slate-950/90 backdrop-blur-xl">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div><div id="header-name" class="font-bold">TWAHIRWA Jean De Dieu</div><div id="header-course" class="text-xs accent">HLCC 244 · SEMESTER 4</div></div>
+      <div class="flex items-center gap-2"><span id="status" class="hidden sm:inline text-xs text-slate-400"></span><button id="login-open" class="btn muted text-sm">Admin login</button><button id="logout" class="btn muted text-sm hidden">Sign out</button></div>
+    </div>
+    <nav id="tabs" class="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto" aria-label="Portfolio sections"></nav>
+  </header>
+  <main class="max-w-6xl mx-auto px-4 py-8 space-y-6">
+    <div id="warning" class="hidden rounded-xl border border-amber-500/30 bg-amber-950/30 p-4 text-sm text-amber-100"></div>
+    <section id="view"></section>
+    <footer class="text-center text-xs text-slate-500 py-6">Academic portfolio · <span id="year"></span></footer>
+  </main>
+  <dialog id="login" class="w-[min(94vw,28rem)] rounded-2xl bg-slate-900 p-0 text-slate-100 backdrop:bg-slate-950/80">
+    <form id="login-form" class="p-6 space-y-4"><div class="flex justify-between"><h2 class="text-xl font-bold">Administrator login</h2><button type="button" id="login-close" class="text-2xl text-slate-400">×</button></div>
+      <p class="text-sm text-slate-400">Sign in with the admin account created in Supabase.</p>
+      <div><label for="email">Email</label><input id="email" type="email" autocomplete="username" required value="gtwahirwa6@gmail.com"></div>
+      <div><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" required></div>
+      <p id="login-error" class="hidden text-sm text-rose-300" role="alert"></p><button class="btn primary w-full">Sign in</button>
+    </form>
+  </dialog>
+  <dialog id="editor" class="w-[min(96vw,48rem)] max-h-[92vh] rounded-2xl bg-slate-900 p-0 text-slate-100 backdrop:bg-slate-950/80">
+    <div class="p-6 max-h-[92vh] overflow-y-auto"><div class="flex justify-between mb-5"><div><h2 class="text-xl font-bold">Portfolio editor</h2><p class="text-xs text-slate-400">Saved changes are shared with visitors.</p></div><button id="editor-close" class="text-2xl text-slate-400">×</button></div>
+      <form id="profile-form" class="space-y-4"><h3 class="accent font-bold border-b border-slate-700 pb-2">Profile & contact</h3>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div><label for="p-name">Name</label><input id="p-name" required></div><div><label for="p-id">Student ID</label><input id="p-id"></div>
+          <div><label for="p-semester">Course / semester badge</label><input id="p-semester"></div><div><label for="p-course">Course title</label><input id="p-course"></div>
+          <div class="sm:col-span-2"><label for="p-institution">Institution</label><input id="p-institution"></div><div class="sm:col-span-2"><label for="p-quote">Quote</label><textarea id="p-quote" rows="2"></textarea></div>
+          <div><label for="c-email">Public email</label><input id="c-email" type="email"></div><div><label for="c-phone">Phone</label><input id="c-phone"></div>
+          <div><label for="c-location">Location</label><input id="c-location"></div><div><label for="c-linkedin">LinkedIn URL</label><input id="c-linkedin" type="url"></div>
+          <div><label for="c-github">GitHub URL</label><input id="c-github" type="url"></div><div><label for="c-school">School website URL</label><input id="c-school" type="url"></div>
+        </div><button class="btn primary">Save profile</button>
+      </form>
+      <form id="item-form" class="space-y-4 mt-8"><h3 class="accent font-bold border-b border-slate-700 pb-2">Add content</h3>
+        <div><label for="item-section">Section</label><select id="item-section" class="w-full bg-slate-800 border border-slate-700 rounded-lg p-2"></select></div>
+        <div><label for="item-title">Title</label><input id="item-title" required></div><div><label for="item-body">Details</label><textarea id="item-body" rows="5" required></textarea></div>
+        <button class="btn primary">Add entry</button>
+      </form><p id="save-status" class="text-sm mt-4" role="status"></p>
+    </div>
+  </dialog>
+<script>
+  // Supabase publishable key is intended for browser use. Row Level Security protects writes.
+  const SUPABASE_URL='https://ntjlekezacdziyhrcdvg.supabase.co';
+  const SUPABASE_KEY='sb_publishable_FG_Z5Wu40XeYsAzaqbioQw_HNdGA6bU';
+  const ADMIN_EMAIL='gtwahirwa6@gmail.com';
+  const starter={profile:{name:'TWAHIRWA Jean De Dieu',studentId:'MD/0032/25',semesterTag:'HLCC 244 · SEMESTER 4',courseTitle:'Creativity & Innovation',institution:'Adventist School of Medicine of East-Central Africa (ASOME)',quote:'“The desire to create is one of the deepest yearnings of the human soul.” — Dieter F. Uchtdorf'},contact:{email:'j.twahirwa@asome.ac.rw',phone:'+250 780 000 000',location:'Kigali, Rwanda',linkedin:'https://linkedin.com',github:'https://github.com',schoolPortal:'https://asome.ac.rw'},feedback:{grade:'94 / 100 (A)',instructor:'Dr. A. Nshimiyimana',date:'October 2026',comments:'Exceptional portfolio compilation. Jean De Dieu demonstrates strong conceptual clarity and a systematic approach to design thinking methodologies.'},tabs:[{id:'profile',name:'Profile'},{id:'modules',name:'Course Modules'},{id:'essays',name:'Essays & Papers'}],items:[{id:'item-1',tabId:'modules',title:'Module 1: Foundations',content:'Covers key ideation models and creative processes.'}]};
+  const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let data=structuredClone(starter),user=null,active='profile';const $=id=>document.getElementById(id);
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function tell(text,error=false){$('save-status').textContent=text;$('save-status').className='text-sm mt-4 '+(error?'text-rose-300':'text-teal-300')}
+  async function load(){ $('status').textContent='Loading…';try{const {data:row,error}=await db.from('portfolio').select('data').eq('id',1).maybeSingle();if(error)throw error;if(row?.data)data={...structuredClone(starter),...row.data,profile:{...starter.profile,...row.data.profile},contact:{...starter.contact,...row.data.contact},feedback:{...starter.feedback,...row.data.feedback}};$('status').textContent='Shared portfolio';$('warning').classList.add('hidden')}catch(e){$('status').textContent='Database setup needed';$('warning').textContent='Showing starter content. Follow README.md to configure the Supabase database and admin account.';$('warning').classList.remove('hidden');console.error(e)}render()}
+  function render(){const p=data.profile,c=data.contact,f=data.feedback;$('year').textContent=new Date().getFullYear();$('header-name').textContent=p.name;$('header-course').textContent=p.semesterTag;$('login-open').classList.toggle('hidden',!!user);$('logout').classList.toggle('hidden',!user);
+    $('tabs').innerHTML=data.tabs.map(t=>`<button data-tab="${esc(t.id)}" class="btn muted text-sm whitespace-nowrap ${active===t.id?'border-teal-400 text-teal-200':''}">${esc(t.name)}</button>`).join('');document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{active=b.dataset.tab;render()});
+    if(active==='profile'){$('view').innerHTML=`<div class="panel rounded-3xl p-6 sm:p-10 space-y-6"><span class="inline-block rounded-full bg-slate-800 px-3 py-1 text-xs accent">${esc(p.semesterTag)}</span><h1 class="text-3xl sm:text-5xl font-black bg-gradient-to-r from-violet-300 via-pink-300 to-teal-300 bg-clip-text text-transparent">${esc(p.name)}</h1><p class="text-xl italic text-slate-300">Academic Course Portfolio: ${esc(p.courseTitle)}</p><blockquote class="border-l-2 border-teal-400 pl-4 text-slate-300">${esc(p.quote)}</blockquote><p class="text-sm text-slate-300">${esc(p.institution)}<br><span class="text-slate-400">Student ID: ${esc(p.studentId)}</span></p></div><div class="grid lg:grid-cols-2 gap-6"><section class="panel rounded-2xl p-6"><h2 class="text-lg font-bold mb-4">Contact & links</h2><div class="space-y-3 text-sm">${c.email?`<p>Email: <a class="accent" href="mailto:${esc(c.email)}">${esc(c.email)}</a></p>`:''}${c.phone?`<p>Phone: <a class="accent" href="tel:${esc(c.phone)}">${esc(c.phone)}</a></p>`:''}<p>Location: ${esc(c.location)}</p>${[['LinkedIn',c.linkedin],['GitHub',c.github],['School website',c.schoolPortal]].filter(x=>x[1]).map(([n,u])=>`<p><a class="accent" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${n} ↗</a></p>`).join('')}</div></section><section class="panel rounded-2xl p-6"><h2 class="text-lg font-bold mb-4">Instructor assessment</h2><p class="text-xs text-slate-400">Grade</p><p class="text-2xl font-black accent mb-3">${esc(f.grade)}</p><p class="text-sm">Instructor: ${esc(f.instructor)}</p><p class="text-sm">Reviewed: ${esc(f.date)}</p><p class="text-sm text-slate-300 mt-4">${esc(f.comments)}</p></section></div>`}
+    else{const tab=data.tabs.find(t=>t.id===active);const items=data.items.filter(i=>i.tabId===active);$('view').innerHTML=`<h1 class="text-3xl font-black mb-5">${esc(tab?.name||'Portfolio')}</h1>${items.length?`<div class="grid md:grid-cols-2 gap-5">${items.map(i=>`<article class="panel rounded-2xl p-6"><h2 class="text-xl font-bold">${esc(i.title)}</h2><p class="text-sm text-slate-300 leading-relaxed mt-3 whitespace-pre-wrap">${esc(i.content)}</p></article>`).join('')}</div>`:'<div class="panel rounded-2xl p-12 text-center text-slate-400">There is no content in this section yet.</div>'}`}}
+  function fillForm(){const p=data.profile,c=data.contact;for(const [id,v]of Object.entries({'p-name':p.name,'p-id':p.studentId,'p-semester':p.semesterTag,'p-course':p.courseTitle,'p-institution':p.institution,'p-quote':p.quote,'c-email':c.email,'c-phone':c.phone,'c-location':c.location,'c-linkedin':c.linkedin,'c-github':c.github,'c-school':c.schoolPortal}))$(id).value=v||'';$('item-section').innerHTML=data.tabs.filter(t=>t.id!=='profile').map(t=>`<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('')}
+  async function save(){tell('Saving…');const{error}=await db.from('portfolio').upsert({id:1,data,updated_at:new Date().toISOString()},{onConflict:'id'});if(error){tell('Save failed: '+error.message,true);return false}tell('Saved and shared with site visitors.');$('status').textContent='Changes saved';render();return true}
+  $('login-open').onclick=()=>$('login').showModal();$('login-close').onclick=()=>$('login').close();$('editor-close').onclick=()=>$('editor').close();
+  $('login-form').onsubmit=async e=>{e.preventDefault();const{data:r,error}=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error){$('login-error').textContent=error.message;$('login-error').classList.remove('hidden');return}if(r.user.email?.toLowerCase()!==ADMIN_EMAIL){await db.auth.signOut();$('login-error').textContent='This account is not authorized.';$('login-error').classList.remove('hidden');return}user=r.user;$('password').value='';$('login').close();fillForm();$('editor').showModal();render()};
+  $('logout').onclick=async()=>{await db.auth.signOut();user=null;$('editor').close();render()};
+  $('profile-form').onsubmit=async e=>{e.preventDefault();if(!user)return;data.profile={name:$('p-name').value.trim(),studentId:$('p-id').value.trim(),semesterTag:$('p-semester').value.trim(),courseTitle:$('p-course').value.trim(),institution:$('p-institution').value.trim(),quote:$('p-quote').value.trim()};data.contact={email:$('c-email').value.trim(),phone:$('c-phone').value.trim(),location:$('c-location').value.trim(),linkedin:$('c-linkedin').value.trim(),github:$('c-github').value.trim(),schoolPortal:$('c-school').value.trim()};await save();fillForm()};
+  $('item-form').onsubmit=async e=>{e.preventDefault();if(!user)return;const title=$('item-title').value.trim(),content=$('item-body').value.trim();if(!title||!content)return;data.items.unshift({id:crypto.randomUUID(),tabId:$('item-section').value,title,content});if(await save()){ $('item-title').value='';$('item-body').value='';fillForm()}};
+  db.auth.onAuthStateChange((_event,session)=>{user=session?.user?.email?.toLowerCase()===ADMIN_EMAIL?session.user:null;render()});load();
+</script>
+</body>
+</html>
